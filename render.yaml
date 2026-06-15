@@ -1,0 +1,91 @@
+services:
+  - type: web
+    name: leadmint-api
+    runtime: node
+    region: frankfurt
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PIPELINE_EXECUTION_MODE
+        value: queue
+      - key: API_TRUST_PROXY
+        value: "true"
+      - key: SEARCH_PROVIDER
+        value: tavily
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: CRAWLER_USER_AGENT
+        value: LeadMintBot/0.4 (+contact: support@leadmint.app)
+      - key: CRAWLER_TIMEOUT_MS
+        value: "12000"
+      - key: CRAWLER_MAX_PAGES_PER_COMPANY
+        value: "6"
+      - key: CRAWLER_DELAY_MS
+        value: "750"
+      - key: CRAWLER_MAX_BYTES
+        value: "1500000"
+      - key: API_RATE_LIMIT_WINDOW_MS
+        value: "60000"
+      - key: API_RATE_LIMIT_MAX
+        value: "180"
+      - key: PIPELINE_RATE_LIMIT_MAX
+        value: "12"
+      - key: ORG_MONTHLY_CAMPAIGN_LIMIT
+        value: "100"
+      - key: ORG_MONTHLY_PIPELINE_RUN_LIMIT
+        value: "250"
+      - key: APP_ORIGIN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+
+  - type: worker
+    name: leadmint-worker
+    runtime: node
+    region: frankfurt
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:worker
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PIPELINE_EXECUTION_MODE
+        value: queue
+      - key: SEARCH_PROVIDER
+        value: tavily
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: CRAWLER_USER_AGENT
+        value: LeadMintBot/0.4 (+contact: support@leadmint.app)
+      - key: CRAWLER_TIMEOUT_MS
+        value: "12000"
+      - key: CRAWLER_MAX_PAGES_PER_COMPANY
+        value: "6"
+      - key: CRAWLER_DELAY_MS
+        value: "750"
+      - key: CRAWLER_MAX_BYTES
+        value: "1500000"
+      - key: PIPELINE_WORKER_POLL_MS
+        value: "5000"
+      - key: PIPELINE_WORKER_IDLE_LOG_MS
+        value: "60000"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
